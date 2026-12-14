@@ -1,0 +1,16 @@
+{
+  "name": "s-curve",
+  "interface": {
+    "displayName": "Autonomous Data Team"
+  },
+  "plugins": [
+    {
+      "name": "autonomous-data-team",
+      "source": {
+        "source": "local",
+        "path": "./plugins/autonomous-data-team"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

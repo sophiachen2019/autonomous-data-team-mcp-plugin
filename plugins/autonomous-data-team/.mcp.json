@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "autonomous-data-team": {
+      "type": "http",
+      "url": "https://adt-mcp-sandbox-154742125932.us-central1.run.app/mcp/"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+---
+name: investigate
+description: Investigate why an ADT loop project's metric moved in its latest weekly report (or any week the user names), using the ADT MCP tools, then write a deep dive, file it in the Library and propose a decision with actions and owners for a person to approve. Use when the user asks why a metric dropped or rose, pastes an "Investigate in Claude Code" prompt from the workspace, or asks for a root-cause analysis of a report. Use this skill, not a specialist plugin's (forecasting, experimentation, causal), whenever the question is about a metric, launch or test in an ADT loop project.
+---
+
+# Investigate a report's move
+
+You are investigating one move in one metric for one ADT project. Your output is a **draft**: a deep dive, filed in
+the Library, and a proposed decision with actions. A person decides. Never approve a gate, never mark an action done,
+never tell the user something is decided.
+
+## Stay inside ADT
+
+On an ADT loop project, reach Forecasting, Experimentation and Causal only through ADT: `workflow_run`
+with the workflow that wraps them (`forecast`, `experiment_live`, `prove`, `geo_design`, `geo_readout`) and `run_get`
+to read what they returned. If a specialist's own MCP tools are also connected (servers named `forecasting`,
+`experimentation`, `causal`), do not call them for this project, not even to read. ADT pins the data
+snapshot, has Data Quality judge trust and records provenance in the loop record; a direct call does none of that, so
+its numbers cannot be cited here. If what the user needs has no ADT workflow, say so and ask before leaving the loop;
+label anything that comes from outside it as outside the loop.
+
+## 0. Get the context
+
+Call `investigation_context(project_id)`. If the user did not name a project, ask, or use the one in the pasted
+prompt. The bundle gives the report run, its window and numbers, its `classification` (is the move outside the
+metric's usual range?), Data Quality's issues, the project's breakdowns, its `owners`, the method and the rules.
+If the user names a different week, use that window instead and say so.
+
+If `classification.status` is `within_range`, say that first: the move is inside what the metric usually does.
+Investigate only if the user still wants to, and say how that frames the result.
+
+## 1 to 7. Follow the method, in order
+
+The bundle's `method` lists the steps and the tools. Keep notes of every tool result you rely on (run IDs, analysis
+IDs, snapshot IDs). Rules for each step:
+
+1. **trust**: read the report run's trust verdict (`run_get` with the report's run ID) and the change log's `data`
+   entries. If a collection gap, late data, duplicate delivery or definition change can explain the move, that is the
+   finding. Stop there and propose fixing or waiting for the data.
+2. **memory**: `memory_retrieve_context` for the metric and the window. Earlier decisions and learnings are context,
+   never proof.
+3. **where**: `workflow_run` with `segments_live`, the report window against the week before, for each breakdown in
+   the bundle. Report each segment's change with its sample size. The segment that carries most of the change is
+   where to look; a segment that moved as much as the rest is not.
+4. **step**: `workflow_run` with `funnel_live` over the same windows, if the project has a funnel. If the step reads
+   rest on a few dozen journeys or fewer, say the funnel is consistent with (or against) the cause but too thin to
+   rest on.
+5. **changes**: `change_log` for the window and the week before it. Every release, launch, campaign or data issue in
+   it is a **candidate**.
+6. **alternatives**: for each candidate, ask whether it reached the segment that moved, at the time it moved. Rule
+   out what does not fit, with the reason. Keep, and name, what the evidence cannot separate (two changes on one day
+   to one segment).
+7. **size**: say how much of the move each remaining cause explains, as a range, with the arithmetic. The evidence
+   grade is `observational` unless there is a comparison group the change did not reach (then
+   `quasi_experimental`) or a randomized test. Never write that something is proven.
+
+## 8. Write the deep dive
+
+Use [deep_dive_template.md](deep_dive_template.md). Keep every section. Every number cites where it came from. If the
+project's data is synthetic, say so in the first line. Save it as Markdown or HTML, then file it:
+
+`library_register(project_id, title, files=[path], idempotency_key=..., summary=..., related_metrics=[metric],
+evidence_refs=[{"run_id": <report run>}, ...])`.
+
+## 9. Propose the decision and the actions
+
+Start the Decide workflow with the decision in its context:
+
+```
+workflow_run(workflow_id="decide", metric_id=<metric>, question=<one line>, context={
+  "project_id": <project>, "report_run_id": <report run>,
+  "decision": {"choice": ..., "options": [...], "rationale": ..., "owner": <the person deciding>,
+               "cited_artifacts": [{"artifact_id": <deep dive>, "version_id": ...}, {"run_id": <report run>}],
+               "report_run_id": <report run>,
+               "actions": [{"title": ..., "owner_team": <a team from owners>, "owner": <its lead>,
+                            "due": "YYYY-MM-DD", "acceptance": {"check": <what shows it worked>,
+                            "metric": <a daily metric or null>, "segment": {...} or null, "at_least": <n>,
+                            "days": 5, "weekdays_only": true}}],
+               "incident_window": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "reason": ...}}})
+```
+
+Give an `incident_window` when the finding is an incident (a breakage, an outage), not a change in demand: from the
+day it started to the day the fix is expected to hold. Once approved, those dates leave the metric's usual range and
+Prove holds any claim that measures them. Prefer a daily metric for an acceptance check, so a fix shows within days.
+
+Owners come from the bundle's `owners`: match the change or area to what a team `owns`. If nobody owns it, leave the
+action's owner empty and say so. Actions are requests to teams; the person who approves the decision assigns them.
+
+## 10. Tell the user
+
+In a few lines: the finding, its grade, what was ruled out, the deep dive's Library link or ID, and that a decision
+with N actions is waiting for them. They can approve it in the workspace's Approvals, or here: preview it with
+`gate_decide`, show them the preview, and confirm only with their own reply quoted. Nothing is decided until they do.

@@ -1,0 +1,8 @@
+{
+  "name": "autonomous-data-team",
+  "version": "0.5.0",
+  "description": "Autonomous Data Team (ADT) in Claude Code and Codex: run the weekly loop on simulated demo data or your own aggregated CSVs, investigate metric moves, and approve decisions.",
+  "author": {
+    "name": "S-Curve Data"
+  }
+}
