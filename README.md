@@ -39,3 +39,7 @@ Ask: *"Which ADT sandbox am I connected to? Walk me through a week of the demo c
 ## Troubleshooting
 
 If Google sign-in says your account is not invited yet, confirm the email you requested access with and reconnect from `/mcp` (Claude Code) or `codex mcp login autonomous-data-team` (Codex).
+
+## Send feedback
+
+Ask “Preview feedback for the ADT sandbox team.” Review the category and message. The report also includes your signed-in email and sandbox project ID. Confirm to submit once, edit the draft or cancel. A saved report may still be awaiting email delivery.

@@ -21,16 +21,36 @@ label anything that comes from outside it as outside the loop.
 
 ## 1. Read the week
 
-Call `loop_brief(project_id)`. If the user did not name a project, ask. Give the headline and its three bullets,
-the week against its target, and the launches read before and after their dates. The brief is descriptive: never
+Call `loop_brief(project_id)`. If the user did not name a project, ask. Give the headline and its bullets, the
+period against its target (the project reviews weekly, biweekly or monthly), and the launches read before and after
+their dates. For the segment tables and the drivers' trends behind it, call `drilldown(project_id)` (the
+**drill-down** skill). The brief is descriptive: never
 turn its differences into an effect or a forecast.
 
-## 2. What waits on a person
+## 2. Draft the review's summary
+
+ADT writes no prose itself: a review's executive summary is yours to draft. When the latest review has none
+(`loop_brief` shows only its template headline, or the person asks), offer to draft it. If they agree:
+
+1. Call `review_narrative_brief(project_id)` (or with `report_week` for an earlier review). If it says `drafted`, the
+   summary exists and is never rewritten: show it instead.
+2. Write one headline sentence and at most three short paragraphs of at most three sentences, from its `claims` only,
+   following its `rules`: plain sentences a good analyst would write; numbers copied from the claims you cite; no
+   cause (these are measurements); each sentence's `citations` are the claim IDs it uses.
+3. Call `review_narrative_submit(project_id, run_id, headline, paragraphs, drafted_by, brief_digest)` with
+   `drafted_by` naming your client ("Claude Code" or "Codex").
+4. Show the person what was stored and every sentence in `rejected` with its reason. If the headline was rejected,
+   nothing was stored: fix that sentence and submit again.
+
+The summary is labelled with your client's name and "every number checked against the data". It changes no
+decision, so it needs no approval.
+
+## 3. What waits on a person
 
 Call `gate_list()` for pending gates of this project and `action_list(project_id)` for open actions. List each with
 who decides and what it needs. Do not decide any of them.
 
-## 3. Route the next question
+## 4. Route the next question
 
 - The week moved outside its usual range, or someone asks why: the **investigate** skill.
 - "Are we on track for the target?": the **on-track** skill.

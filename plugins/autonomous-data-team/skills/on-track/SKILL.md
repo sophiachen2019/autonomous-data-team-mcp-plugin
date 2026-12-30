@@ -8,6 +8,13 @@ description: Answer "are we on track for the target?" for an ADT loop project wi
 You read where the project stands against its approved weekly target path and what the forecast says about the rest
 of the period. You draft and explain; you change no target. Never approve on your own: a person decides.
 
+## Rates
+
+Do not forecast a rate (activation, conversion, retention) with the forecast workflow: the platform's models fit
+counts and levels. ADT's plans set a rate's target from its last read and the launches that name it, and a person
+approves it. If someone asks for a rate's forecast anyway, the run carries a warning: say it, and offer to forecast
+its numerator and denominator instead.
+
 ## Stay inside ADT
 
 On an ADT loop project, reach Forecasting, Experimentation and Causal only through ADT: `workflow_run`

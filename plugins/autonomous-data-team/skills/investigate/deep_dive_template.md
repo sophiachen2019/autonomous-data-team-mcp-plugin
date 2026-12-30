@@ -7,6 +7,15 @@ snapshot <snapshot_id> · written <date> by <agent> for <person>. A draft for a 
 
 Two or three sentences: what moved, where, when, and the most likely cause, with its evidence grade.
 
+```chart
+<The metric's trend from drilldown(...)["charts"][0], with "marks" for each dated change from change_log:
+[{"x": "<period label>", "label": "<change>"}]>
+```
+
+```chart
+<The metric's months year over year (Jan–Dec, a line per year) from drilldown(...)["charts"]: is this a season?>
+```
+
 ## Is the number real?
 
 The trust verdict and any data issues in the window, and why they do or do not explain the move.
@@ -17,6 +26,10 @@ The trust verdict and any data issues in the window, and why they do or do not e
 |---|---|---|---|---|
 
 Which segment carries the change, and which moved no more than usual. Cite the segments run.
+
+```chart
+<The breakdown that carries the move: its bars spec from drilldown(...)["charts"]>
+```
 
 ## At which step
 

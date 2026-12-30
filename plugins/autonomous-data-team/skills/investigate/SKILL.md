@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: Investigate why an ADT loop project's metric moved in its latest weekly report (or any week the user names), using the ADT MCP tools, then write a deep dive, file it in the Library and propose a decision with actions and owners for a person to approve. Use when the user asks why a metric dropped or rose, pastes an "Investigate in Claude Code" prompt from the workspace, or asks for a root-cause analysis of a report. Use this skill, not a specialist plugin's (forecasting, experimentation, causal), whenever the question is about a metric, launch or test in an ADT loop project.
+description: Check, read, or investigate an ADT loop project's weekly metric movement in its latest report (or any report week the user names), using the ADT MCP tools. Covers initial report checks (whether a move is unusual or normal, observed values for a named week, data quality/trust checks, change-log checks, and prior decision/memory lookups), diagnosis-only requests, and full investigations that write a deep dive, file it in the Library, and propose a decision with actions and owners for a person to approve. Use when the user asks about a weekly report, checks whether a movement is unusual, asks for a specific report week's numbers, asks about data quality or change logs, asks what prior decisions are approved, asks why a metric dropped or rose, pastes an "Investigate in Claude Code" prompt from the workspace, or asks for a root-cause analysis of a report. Use this skill, not a specialist plugin's (forecasting, experimentation, causal), whenever the question is about a metric, launch or test in an ADT loop project.
 ---
 
 # Investigate a report's move
@@ -24,7 +24,15 @@ label anything that comes from outside it as outside the loop.
 Call `investigation_context(project_id)`. If the user did not name a project, ask, or use the one in the pasted
 prompt. The bundle gives the report run, its window and numbers, its `classification` (is the move outside the
 metric's usual range?), Data Quality's issues, the project's breakdowns, its `owners`, the method and the rules.
-If the user names a different week, use that window instead and say so.
+If the user names a different week, call `investigation_context(project_id, report_week="YYYY-MM-DD")` with the starting date of that report window. Use that report's window and snapshot, never substitute the latest report.
+
+If `available` is false, state the returned reason and stop. Do not infer a metric movement from an absent report.
+
+**Scope to what the user asked.** For an initial check, data-quality status, observed values for a named week, or prior-decision lookup, answer directly from the relevant read-only ADT tool (`investigation_context`, `change_log`, `run_get`, or `memory_retrieve_context`) and stop without running deeper workflows or drafting a decision. For a diagnosis-only request, run steps 1 to 7 and skip steps 8 and 9 (no filing, no decision).
+
+Then call `drilldown(project_id, period_start=<the report's first day>, trend_periods=52)` for the segment tables (against the period
+before, a year earlier and the target where the plan tracked the segment) and the drivers' trends. Start the
+decomposition from those rows rather than building tables of your own (the **drill-down** skill).
 
 If `classification.status` is `within_range`, say that first: the move is inside what the metric usually does.
 Investigate only if the user still wants to, and say how that frames the result.
@@ -34,13 +42,15 @@ Investigate only if the user still wants to, and say how that frames the result.
 The bundle's `method` lists the steps and the tools. Keep notes of every tool result you rely on (run IDs, analysis
 IDs, snapshot IDs). Rules for each step:
 
-1. **trust**: read the report run's trust verdict (`run_get` with the report's run ID) and the change log's `data`
+1. **trust**: read the report run's trust verdict (`run_get(run_id, full=true)` with the report's run ID; the default is a summary) and the change log's `data`
    entries. If a collection gap, late data, duplicate delivery or definition change can explain the move, that is the
    finding. Stop there and propose fixing or waiting for the data.
 2. **memory**: `memory_retrieve_context` for the metric and the window. Earlier decisions and learnings are context,
    never proof.
 3. **where**: `workflow_run` with `segments_live`, the report window against the week before, for each breakdown in
-   the bundle. Report each segment's change with its sample size. The segment that carries most of the change is
+   the bundle. Pass the report window's exact start and end dates, and the 7 days immediately before them, from the
+   bundle; if the segment run's total or prior does not match the report's, fix the windows and re-run before citing
+   any segment. Report each segment's change with its sample size. The segment that carries most of the change is
    where to look; a segment that moved as much as the rest is not.
 4. **step**: `workflow_run` with `funnel_live` over the same windows, if the project has a funnel. If the step reads
    rest on a few dozen journeys or fewer, say the funnel is consistent with (or against) the cause but too thin to
@@ -56,7 +66,12 @@ IDs, snapshot IDs). Rules for each step:
 
 ## 8. Write the deep dive
 
-Use [deep_dive_template.md](deep_dive_template.md). Keep every section. Every number cites where it came from. If the
+Use [deep_dive_template.md](deep_dive_template.md). Keep every section. Every number cites where it came from. Use full ISO dates for the report and changes, and cite real current run or artifact IDs that you actually read. For a sized effect, label the signed range and the arithmetic supporting it.
+Show what happened with charts: paste the chart specs `drilldown` returned (`charts`: the metric's trend over the
+last year, its months year over year (Jan–Dec, a line per year, to tell a season from a break), and a bar chart per
+breakdown) into fenced `chart` blocks where the template places them, and mark each dated change from
+`change_log` on the trend (`"marks": [{"x": "<period label>", "label": "<change>"}]`). A chart holds data only, never
+numbers of your own; the Library draws it and lists its numbers beneath. If the
 project's data is synthetic, say so in the first line. Save it as Markdown or HTML, then file it:
 
 `library_register(project_id, title, files=[path], idempotency_key=..., summary=..., related_metrics=[metric],
