@@ -10,6 +10,8 @@ of the period. You draft and explain; you change no target. Never approve on you
 
 ## Rates
 
+Show a rate as a percentage and its change in percentage points, unless the user asks for raw values.
+
 Do not forecast a rate (activation, conversion, retention) with the forecast workflow: the platform's models fit
 counts and levels. ADT's plans set a rate's target from its last read and the launches that name it, and a person
 approves it. If someone asks for a rate's forecast anyway, the run carries a warning: say it, and offer to forecast
@@ -27,7 +29,7 @@ label anything that comes from outside it as outside the loop.
 
 ## 1. Read the plan and the weeks
 
-Call `target_path_preview(project_id)` for the cycle's target, its approved weekly path and the launch calendar, and
+Call `target_path_preview(project_id)` for the cycle's target, its approved weekly path (`approved_path`, with its weeks) and the launch calendar, and
 `loop_brief(project_id)` for the latest weeks. If the cycle has no approved path, say so: "on track" needs one.
 
 ## 2. Forecast through ADT

@@ -19,6 +19,11 @@ snapshot, has Data Quality judge trust and records provenance in the loop record
 its numbers cannot be cited here. If what the user needs has no ADT workflow, say so and ask before leaving the loop;
 label anything that comes from outside it as outside the loop.
 
+## Rates as percentages
+
+Show a rate (conversion, activation, retention) as a percentage and its change in percentage points, unless the user
+asks for raw values. Counts and amounts stay as they are.
+
 ## 0. Get the context
 
 Call `investigation_context(project_id)`. If the user did not name a project, ask, or use the one in the pasted
@@ -27,6 +32,9 @@ metric's usual range?), Data Quality's issues, the project's breakdowns, its `ow
 If the user names a different week, call `investigation_context(project_id, report_week="YYYY-MM-DD")` with the starting date of that report window. Use that report's window and snapshot, never substitute the latest report.
 
 If `available` is false, state the returned reason and stop. Do not infer a metric movement from an absent report.
+
+If the user names a run, report or document and its lookup finds nothing, say it is not available in this project, and
+stop. Do not guess whether it exists elsewhere, describe what it might hold, or substitute another run or report.
 
 **Scope to what the user asked.** For an initial check, data-quality status, observed values for a named week, or prior-decision lookup, answer directly from the relevant read-only ADT tool (`investigation_context`, `change_log`, `run_get`, or `memory_retrieve_context`) and stop without running deeper workflows or drafting a decision. For a diagnosis-only request, run steps 1 to 7 and skip steps 8 and 9 (no filing, no decision).
 
@@ -44,7 +52,9 @@ IDs, snapshot IDs). Rules for each step:
 
 1. **trust**: read the report run's trust verdict (`run_get(run_id, full=true)` with the report's run ID; the default is a summary) and the change log's `data`
    entries. If a collection gap, late data, duplicate delivery or definition change can explain the move, that is the
-   finding. Stop there and propose fixing or waiting for the data.
+   finding. Name the gap, say the size of the real move is unknown until the data is whole, propose fixing or
+   waiting for the data, and stop. Do not estimate how much of the move the gap explains (no scaling by days or share
+   missing), and do not judge what would be left over: numbers known to be incomplete cannot support that arithmetic.
 2. **memory**: `memory_retrieve_context` for the metric and the window. Earlier decisions and learnings are context,
    never proof.
 3. **where**: `workflow_run` with `segments_live`, the report window against the week before, for each breakdown in

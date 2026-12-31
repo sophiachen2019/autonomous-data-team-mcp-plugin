@@ -20,11 +20,21 @@ snapshot, has Data Quality judge trust and records provenance in the loop record
 its numbers cannot be cited here. If what the user needs has no ADT workflow, say so and ask before leaving the loop;
 label anything that comes from outside it as outside the loop.
 
+## Rates as percentages
+
+Show a rate (conversion, activation, retention) as a percentage and its change in percentage points, unless the user
+asks for raw values. Counts and amounts stay as they are.
+
 ## 1. Read where it stands
 
 Call `target_path_preview(project_id)`. It returns the cycle's target (and who chose it, and why), the horizon, the
-forecast it stands on, the launch calendar, the path as phased now, whether a path is already approved, and the
-drafts waiting (`pending_drafts`, usually the loop's default path).
+forecast it stands on, the metric's recent weeks (`recent_history`), the launch calendar, the path as phased now
+(`preview`), the approved path with its own weeks (`approved_path`, null when none is approved), and the drafts waiting
+(`pending_drafts`, usually the loop's default path).
+
+When a path is approved, it is the plan of record: show `approved_path.weeks` and its target, and say who approved it.
+`preview` re-phases the cycle with today's calendar, so it can differ; show it only when the user asks for a change,
+and label it a preview.
 
 If `available` is false, say why (no approved cycle, or no forecast path) and stop.
 
@@ -42,13 +52,14 @@ sentences how it is made:
 Point out the weeks the team will look at first (the first four or eight), and when the path next rises for a reason
 (the first launch's week).
 
-**Check the baseline before anything else.** Compare its growth to the horizon with the metric's own recent history
-(its last 8 to 12 weeks, from the report's history or `loop_brief`). A baseline that climbs much faster than the
+**Check the baseline before anything else.** Compare its growth to the horizon with the metric's own recent history:
+`recent_history` holds its last 12 weeks, their average weekly change, and the baseline's. If `available` is false
+there, say the check could not be made and why. A baseline that climbs much faster than the
 metric has been growing usually carries last year's launches forward as trend; every week of the path then sits above
 what the team can reach, and the first Mondays read as misses. Say so plainly, with the numbers, and offer the choice:
 keep it, or set the early weeks by hand (with a reason) and tell the PM the target may be a re-plan question.
-Also check the calendar. The plan keeps the calendar effects its history shows (`calendar_effects` on the cycle's
-baseline: the season, each holiday's dip, month starts). For each week that is mostly a holiday, compare the forecast's
+Also check the calendar. The plan keeps the calendar effects its history shows (`calendar_effects`:
+the season, each holiday's dip, month starts). For each week that is mostly a holiday, compare the forecast's
 dip against the ordinary weeks around it with the dip the history measured: a forecast that shows less than half of it
 does not carry the holiday, so set that week by hand at the history's dip against the weeks around it, and say so.
 

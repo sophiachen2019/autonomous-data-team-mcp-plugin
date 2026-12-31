@@ -20,6 +20,11 @@ snapshot, has Data Quality judge trust and records provenance in the loop record
 its numbers cannot be cited here. If what the user needs has no ADT workflow, say so and ask before leaving the loop;
 label anything that comes from outside it as outside the loop.
 
+## Rates as percentages
+
+Show a rate (conversion, activation, retention) as a percentage and its change in percentage points, unless the user
+asks for raw values. Counts and amounts stay as they are.
+
 ## 1. Read where it stands
 
 Call `target_path_preview(project_id)` for the cycle, its approved path and the launch calendar, and
@@ -28,7 +33,8 @@ period_start=...)` for any month of the quarter you need by segment or driver (t
 reads the period against the path.
 
 Check which tests touch the period: a test that enrolled, matured or shipped inside it. A test without a readout
-(no completed `experiment_live` run) shows health and reach only. Never read or quote an interim effect.
+(no completed `experiment_live` run) shows health and reach only. Never read or quote an interim effect. When a test's `outdated_readout` is set, a final
+readout exists but is out of date: say so, not that there is none, quote none of its numbers, and propose rerunning it.
 
 ## 2. Draft
 

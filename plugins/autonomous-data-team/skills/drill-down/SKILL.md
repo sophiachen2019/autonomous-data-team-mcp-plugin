@@ -39,6 +39,11 @@ These are totals, differences and averages over whole weeks. A segment's or a dr
 north star's move and is never a cause. "Did that launch cause it?" is the **did-it-cause** skill. "Why did it move?"
 is the **investigate** skill, which starts from this read.
 
+## Rates as percentages
+
+Show a rate (conversion, activation, retention) as a percentage and its change in percentage points, unless the user
+asks for raw values. Counts and amounts stay as they are.
+
 ## Stay inside ADT
 
 On an ADT loop project, reach Forecasting, Experimentation and Causal only through ADT: `workflow_run`

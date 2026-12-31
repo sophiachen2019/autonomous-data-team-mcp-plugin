@@ -9,6 +9,11 @@ The loop is: review the week → investigate a move → propose a decision → a
 next week's review. You read and draft; a person decides, in the workspace's Approvals or here through
 `gate_decide` (preview it, show the person, and confirm only with their own quoted yes). Never approve on your own.
 
+## Rates as percentages
+
+Show a rate (conversion, activation, retention) as a percentage and its change in percentage points, unless the user
+asks for raw values. Counts and amounts stay as they are.
+
 ## Stay inside ADT
 
 On an ADT loop project, reach Forecasting, Experimentation and Causal only through ADT: `workflow_run`
