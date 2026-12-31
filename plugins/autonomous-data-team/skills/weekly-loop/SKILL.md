@@ -48,7 +48,8 @@ decision, so it needs no approval.
 ## 3. What waits on a person
 
 Call `gate_list()` for pending gates of this project and `action_list(project_id)` for open actions. List each with
-who decides and what it needs. Do not decide any of them.
+who decides and what it needs. Do not decide any of them. In a public sandbox, `whoami` and `sandbox_advance_week`
+return `web_view`: when something waits, add that link and say it can be decided there, in Approvals, or here.
 
 ## 4. Route the next question
 

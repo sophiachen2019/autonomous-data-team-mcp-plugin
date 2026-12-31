@@ -13,7 +13,7 @@ connected (servers named `forecasting`, `experimentation`, `causal`), do not cal
 read: ADT pins the data, has Data Quality judge trust and records provenance, and a direct call does none of that.
 
 
-1. **Check the connection first.** Call `whoami` to see the signed-in email, your isolated sandbox project ID (`sandbox_<id>`), whether you are on `simulated_demo_data` or `visitor_uploaded_data`, your current replay clock, and run usage.
+1. **Check the connection first.** Call `whoami` to see the signed-in email, your isolated sandbox project ID (`sandbox_<id>`), whether you are on `simulated_demo_data` or `visitor_uploaded_data`, your current replay clock, and run usage. If it returns `web_view`, give the person that link once, before the first week: "You can also follow along in your browser: <link>. You may already be signed in there; if not, use the same Google account. New work shows when you come back to the tab." Both show one sandbox, so a week run or a decision made in either shows in the other. Give the link; do not open a browser.
 2. **Label simulated data clearly.** Whenever `data_label` is `simulated_demo_data`, state explicitly in every reply that the numbers come from the **simulated demo company** (not real production data). When `data_label` is `visitor_uploaded_data`, label results as coming from **your uploaded aggregated data**.
 3. **Route the request to the right skill:**
    - **Weekly status / what needs a decision:** `weekly-loop` (call `loop_brief` and `gate_list` for your `sandbox_project`).
