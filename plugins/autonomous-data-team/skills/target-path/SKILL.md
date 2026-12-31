@@ -36,7 +36,8 @@ When a path is approved, it is the plan of record: show `approved_path.weeks` an
 `preview` re-phases the cycle with today's calendar, so it can differ; show it only when the user asks for a change,
 and label it a preview.
 
-If `available` is false, say why (no approved cycle, or no forecast path) and stop.
+If `available` is false, give the returned reason and stop. Ask only for what is missing: when the result carries a
+`target`, that target is already approved, so do not ask anyone to approve or check it again.
 
 ## 2. Show the path
 

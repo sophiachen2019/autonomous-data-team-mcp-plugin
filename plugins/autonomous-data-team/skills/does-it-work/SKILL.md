@@ -38,6 +38,11 @@ label anything that comes from outside it as outside the loop.
 
 ## 3. Answer
 
+Use only numbers recorded for this experiment ID and for the metric you are describing, and name both. Never compare the
+result with a planned effect on another metric or from another experiment. Say what a readout is
+(final, interim or out of date) from the stage the `experiment_live` run returned, and never say a test has none without
+having read that.
+
 Checks first, then the primary effect with its interval exactly as returned, guardrails, and the registered launch
 rule's verdict. Bridging the effect to the north star is an estimate; the **review** skill does that.
 

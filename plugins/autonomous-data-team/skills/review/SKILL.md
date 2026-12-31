@@ -36,6 +36,15 @@ Check which tests touch the period: a test that enrolled, matured or shipped ins
 (no completed `experiment_live` run) shows health and reach only. Never read or quote an interim effect. When a test's `outdated_readout` is set, a final
 readout exists but is out of date: say so, not that there is none, quote none of its numbers, and propose rerunning it.
 
+**Check the record before saying a test has no readout.** Each test in the draft lists every readout run in
+`readouts_on_record`, with its stage. Say which exist: a current final one, an out-of-date one, or only an interim one.
+Say there is none only when that list is empty.
+
+**Keep one test's numbers together.** Next to a test's result, use only numbers recorded for the same experiment ID and
+the same metric, and name both. A launch's `effects` on the calendar are planned effects on the metric they name (for
+example `activation_rate`), and `expected_effect` is on the north star: neither is a plan for the test's primary metric.
+If the test's own planned effect is not in what you read, say so instead of borrowing one.
+
 ## 2. Draft
 
 Start the review for the period, with whole Monday-to-Sunday weeks:
@@ -51,7 +60,7 @@ The run reads the weeks, judges them, reads the tests, and drafts the review. It
 
 ## 3. Explain the draft
 
-Read it with `run_get(run_id, include_payloads=true)` (the `review` node's `review` and `brief`). Walk the data
+Read it with `run_get(run_id, node="review")` (the `review` node's `review` and `brief`). Walk the data
 scientist through it in this order:
 
 If the outlook forecast is blocked or unavailable, disclose this before giving a recommendation. Explain the valid review findings separately; do not claim a refreshed forecast exists.
@@ -73,8 +82,9 @@ If the outlook forecast is blocked or unavailable, disclose this before giving a
    share. Say the cost per added workspace and per weekly active analyst at scale: that is the scale decision.
 4. **What the period decided**: decisions, learnings, hand-adjusted weeks, incidents active now.
 5. **Proposals**: where the bridge's run rate at full rollout is under half the launch's planned effect, the draft
-   proposes the run rate as the launch's new effect. Re-phasing then moves the difference into the unassigned
-   stretch: the team's bet, which the PM either claims with a new launch or takes back to a re-plan.
+   proposes the run rate as the launch's new effect. The revision changes the outlook only. The approved path keeps
+   its launch lift, its unassigned stretch and its targets, so the shortfall shows as a gap between the outlook and
+   the target. The PM closes it with new work or takes it to a re-plan.
 
 If the gap between planned and bridged is large, say plainly what it means: the launch, as measured, cannot carry
 the part of the target it was given, and the path's later weeks will read as misses unless something else claims
